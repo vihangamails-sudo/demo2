@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bubble Sort (බුබුළු සුබෙදුම) - අන්තර්ක්‍රියාකාරී පාඩම</title>
+    <style>
+        body {
+            font-family: 'Noto Sans Sinhala', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #2c3e50;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+        h1 {
+            color: #1a5276;
+            margin-bottom: 5px;
+        }
+        p.subtitle {
+            color: #5d6d7e;
+            font-size: 1.05rem;
+            margin-bottom: 25px;
+        }
+        .rule-box {
+            background-color: #ebf5fb;
+            border-left: 5px solid #2980b9;
+            padding: 15px;
+            margin-bottom: 25px;
+            text-align: left;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        .boxes-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 40px 0 20px 0;
+            min-height: 110px;
+        }
+        .box {
+            width: 80px;
+            height: 80px;
+            border: 3px solid #34495e;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            background-color: #ffffff;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+        .box-label {
+            position: absolute;
+            bottom: -25px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            font-weight: normal;
+        }
+        .comparing {
+            border-color: #e67e22;
+            background-color: #fef5e7;
+            transform: translateY(-10px);
+            box-shadow: 0 6px 15px rgba(230, 126, 34, 0.3);
+        }
+        .swapping {
+            border-color: #c0392b;
+            background-color: #fdedec;
+            color: #c0392b;
+        }
+        .sorted {
+            border-color: #27ae60;
+            background-color: #eafaf1;
+            color: #1e8449;
+        }
+        .status-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            min-height: 55px;
+            margin: 25px 0 15px 0;
+            color: #1f618d;
+            padding: 10px;
+            background: #f8f9f9;
+            border-radius: 8px;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-step {
+            background-color: #2980b9;
+            color: white;
+        }
+        .btn-step:hover { background-color: #1f618d; }
+        .btn-step:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+        .btn-reset {
+            background-color: #7f8c8d;
+            color: white;
+        }
+        .btn-reset:hover { background-color: #616a6b; }
+        .stats {
+            margin-top: 20px;
+            font-size: 0.95rem;
+            color: #555;
+        }
+        .unplugged-note {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #fef9e7;
+            border: 1px dashed #f39c12;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Bubble Sort (බුබුළු සුබෙදුම)</h1>
+    <p class="subtitle">වරකට යුගල බැගින් සංසන්දනය කරමින් සංඛ්‍යා ආරෝහණ පිළිවෙලට සැකසීම</p>
+
+    <div class="rule-box">
+        <strong>නීතිය (The Rule):</strong><br>
+        1. වමේ සිට දකුණට යාබද කොටු දෙකක් (යුගලයක්) බැගින් සංසන්දනය කරන්න.<br>
+        2. <strong>වම් පස අංකය දකුණු පස අංකයට වඩා විශාල නම් (Left &gt; Right), ඒ දෙක මාරු (Swap) කරන්න.</strong><br>
+        3. සෑම වටයක් (Pass) අවසානයේදීම විශාලම අංකය බුබුළක් මෙන් දකුණු කෙළවරට ගමන් කරයි.
+    </div>
+
+    <div class="boxes-container" id="boxes"></div>
+
+    <div class="status-text" id="status">
+        ආරම්භ කිරීමට <strong>"ඊළඟ පියවර (Next Step)"</strong> බොත්තම ඔබන්න. (සිසුන්ට මුලින්ම අනුමාන කිරීමට දෙන්න!)
+    </div>
+
+    <div class="controls">
+        <button class="btn-step" id="nextBtn" onclick="nextStep()">ඊළඟ පියවර (Next Step)</button>
+        <button class="btn-reset" onclick="resetArray()">නව අංක පෙළක් (Shuffle / Reset)</button>
+    </div>
+
+    <div class="stats" id="stats">
+        වටය (Pass): 1 | සංසන්දන ගණන (Comparisons): 0 | මාරු කිරීම් (Swaps): 0
+    </div>
+
+    <div class="unplugged-note">
+        <strong>💡 ගුරු උපදෙස් (PRIMM & Unplugged):</strong><br>
+        • <strong>Predict (අනුමාන කිරීම):</strong> "ඊළඟ පියවර" එබීමට පෙර, තැඹිලි පැහැයෙන් පෙන්වන කොටු දෙක මාරු වේද (Swap) නැද්ද යන්න සිසුන්ගෙන් අසන්න.<br>
+        • <strong>Unplugged:</strong> පරිගණක නොමැති විට සිසුන් 5 දෙනෙකුට අංක කාඩ්පත් දී පන්තිය ඉදිරියේ පේළියට සිටුවා මෙයම සිදු කළ හැකිය.
+    </div>
+</div>
+
+<script>
+    let arr =;
+    let i = 0; // Pass index
+    let j = 0; // Current pair index
+    let comparisons = 0;
+    let swaps = 0;
+    let state = "COMPARE"; // COMPARE or SWAP_CHECK
+    let isSorted = false;
+
+    function render(compareIdx1 = -1, compareIdx2 = -1, isSwapping = false) {
+        const container = document.getElementById("boxes");
+        container.innerHTML = "";
+        arr.forEach((num, idx) => {
+            const div = document.createElement("div");
+            div.className = "box";
+            if (idx >= arr.length - i || isSorted) {
+                div.classList.add("sorted");
+            } else if (idx === compareIdx1 || idx === compareIdx2) {
+                div.classList.add("comparing");
+                if (isSwapping) div.classList.add("swapping");
+            }
+            div.innerHTML = `${num}<span class="box-label">කොටුව ${idx + 1}</span>`;
+            container.appendChild(div);
+        });
+
+        document.getElementById("stats").innerText = 
+            `වටය (Pass): ${Math.min(i + 1, arr.length - 1)} | සංසන්දන ගණන (Comparisons): ${comparisons} | මාරු කිරීම් (Swaps): ${swaps}`;
+    }
+
+    function nextStep() {
+        if (isSorted) return;
+
+        const statusEl = document.getElementById("status");
+
+        if (state === "COMPARE") {
+            comparisons++;
+            render(j, j + 1, false);
+            statusEl.innerHTML = `සංසන්දනය: <strong>${arr[j]}</strong> සහ <strong>${arr[j + 1]}</strong>. (අනුමාන කරන්න: මාරු වේද?)`;
+            state = "SWAP_CHECK";
+        } else if (state === "SWAP_CHECK") {
+            if (arr[j] > arr[j + 1]) {
+                let temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+                swaps++;
+                render(j, j + 1, true);
+                statusEl.innerHTML = `<span style="color:#c0392b;">${arr[j+1]} &gt; ${arr[j]} නිසා ස්ථාන මාරු විය (Swapped)!</span>`;
+            } else {
+                render(j, j + 1, false);
+                statusEl.innerHTML = `<span style="color:#27ae60;">${arr[j]} &le; ${arr[j + 1]} නිසා වෙනසක් නැත (No Swap).</span>`;
+            }
+
+            j++;
+            if (j >= arr.length - 1 - i) {
+                j = 0;
+                i++;
+            }
+
+            if (i >= arr.length - 1) {
+                isSorted = true;
+                render();
+                statusEl.innerHTML = `<span style="color:#1e8449;">✅ සම්පූර්ණයි! සියලුම සංඛ්‍යා නිවැරදි ආරෝහණ පිළිවෙලට සැකසී ඇත.</span>`;
+                document.getElementById("nextBtn").disabled = true;
+            }
+            state = "COMPARE";
+        }
+    }
+
+    function resetArray() {
+        arr = Array.from({length: 5}, () => Math.floor(Math.random() * 9) + 1);
+        i = 0;
+        j = 0;
+        comparisons = 0;
+        swaps = 0;
+        state = "COMPARE";
+        isSorted = false;
+        document.getElementById("nextBtn").disabled = false;
+        document.getElementById("status").innerHTML = 
+            `නව අංක පෙළ සූදානම්! ආරම්භ කිරීමට <strong>"ඊළඟ පියවර (Next Step)"</strong> ඔබන්න.`;
+        render();
+    }
+
+    render();
+</script>
+
+</body>
+</html>
